@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14272b">
+<title>Twinverse EcoWorld — NFT Plot Farmland Preview</title>
+<style>
+:root{--night:#14272b;--wood:#70472f;--wood2:#a87545;--gold:#f4d08a;--paper:#f1dfb5;--ink:#2d2b21;--leaf:#477744;--lime:#a8c96b;--blue:#4b9ca3}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--night);color:#fff1d1;font-family:system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:2px}
+.app{max-width:1100px;margin:auto;padding:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.logo{font-size:clamp(18px,3vw,25px);font-weight:1000;letter-spacing:1px;color:#ffda78;line-height:1.05}.logo small{display:block;font-size:9px;letter-spacing:1.4px;color:#d8e4b8;margin-top:4px}
+.topstats{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.points-submit{background:#b9d07c;border:2px solid #bd8954;border-radius:9px;padding:6px 9px;color:#26351f;font-size:10px;font-weight:1000;white-space:nowrap;box-shadow:0 2px #39291f}.points-submit:active{transform:translateY(1px);box-shadow:none}.pill{background:#523a2b;border:2px solid #bd8954;border-radius:9px;padding:5px 8px;font-size:11px;font-weight:900;white-space:nowrap}.pill b{color:#ffe17e}
+.instructions{background:#284735;border:2px solid #87ae65;border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.4;margin-bottom:8px}.instructions b{color:#ffe08b}
+.gamegrid{display:grid;grid-template-columns:minmax(86px,.65fr) minmax(0,2.8fr) minmax(86px,.65fr);gap:6px;align-items:stretch}
+.rail{background:var(--paper);color:var(--ink);border:3px solid var(--wood2);border-radius:11px;padding:7px 6px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.rail h3{font-size:11px;line-height:1.15;margin:0;color:#385a35;text-transform:uppercase}
+.railbox{background:#fff0cb;border:1px solid #b88c51;border-radius:7px;padding:6px 5px;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.railbox strong{display:block;color:#435d35;font-size:10px;margin-bottom:2px}
+.big-num{font-size:19px;font-weight:1000;color:#3e6538}
+.bar{height:7px;background:#b8a47c;border-radius:8px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5d9b50,#d3d45d);width:0}
+.worldpanel{border:4px solid var(--wood2);border-radius:13px;background:#513a2a;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.worldhead{padding:7px 9px;background:#65462f;display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:12px;font-weight:950;border-bottom:3px solid #bb8954}.worldhead small{font-size:9px;color:#f3d9a7}
+.viewport{position:relative;min-width:0;background:#64a64d;line-height:0}
+canvas{display:block;width:100%;height:clamp(470px,68svh,760px);aspect-ratio:auto;image-rendering:pixelated;touch-action:manipulation}
+.notificationrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:5px;background:#493326;border-bottom:2px solid #bb8954}
+.questtag,.worldhint{position:static;min-width:0;max-width:none;background:#30291f;color:#fff0cb;border:1px solid #c49a5f;border-radius:7px;padding:5px 6px;font-size:9px;line-height:1.25;font-weight:850;overflow-wrap:anywhere}
+.worldhint{background:#1b3028;border-color:#87ae65;color:#fff0d0;text-align:left;font-weight:650;display:flex;align-items:center}
+@media(min-width:760px){.questtag,.worldhint{font-size:12px;padding:7px 8px}}
+.proximity{position:static;display:none;z-index:1;width:auto;max-width:none;background:#fff0c9;color:#2e2a20;border:2px solid #a86f3e;border-radius:7px;padding:6px 8px;box-shadow:none;line-height:1.3;font-size:10px;grid-column:1/-1}
+.proximity.show{display:block}.proximity:after{display:none}
+.proximity .tag{font-size:9px;font-weight:1000;color:#80512f;letter-spacing:.7px}.proximity strong{display:block;font-size:12px;color:#385a35;margin:2px 0}.proximity p{margin:3px 0 6px}.proximity button{border:1px solid #775035;border-radius:6px;background:#d7a65f;padding:5px 8px;color:#34271d;font-size:10px;font-weight:950}
+.controlbar{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:10px 8px;background:#62442e}
+.dpad{display:grid;grid-template-columns:34px 34px 34px;grid-template-rows:30px 30px 30px;gap:3px;margin:0 auto}.dpad button,.act{border:2px solid #c08c51;background:#f0d093;color:#3b2b1f;border-radius:6px;font-weight:1000;box-shadow:0 2px #39291f;padding:3px}
+.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+.actionset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:360px;justify-content:stretch}.act{font-size:11px;line-height:1.2;min-height:42px;padding:8px 5px;white-space:normal;overflow-wrap:anywhere;text-align:center;width:100%}.act.primary{background:#b9d07c}
+.legend{padding:6px 8px;background:#392b21;color:#f5dfb3;font-size:9px;line-height:1.35}
+.bottomrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.bottomcard{background:var(--paper);color:var(--ink);border:3px solid var(--wood2);border-radius:10px;padding:8px}
+.bottomcard h3{margin:0 0 5px;color:#385a35;font-size:12px}
+.taskline{font-size:10px;line-height:1.45;margin:3px 0}
+.bottomcard button{background:#d8a75f;border:1px solid #775035;border-radius:6px;padding:6px 8px;font-size:10px;font-weight:900;color:#38291d;margin-top:5px}
+.note{font-size:9px;color:#66583f;line-height:1.35;margin-top:4px}
+.campaign-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.campaign-actions button:disabled{opacity:.48;cursor:not-allowed}.stage-pill{display:inline-block;background:#dce8c9;border:1px solid #91ad6e;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:900;color:#385a35;margin:2px 0}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#071714d9;z-index:20;padding:15px}.overlay.show{display:flex}
+.dialog{width:min(480px,100%);max-height:88vh;overflow:auto;background:#f3e2bd;color:#2d2b21;border:5px solid #9b673c;border-radius:13px;padding:14px;box-shadow:0 7px #0a1714}
+.dialog .kicker{font-size:10px;letter-spacing:1px;font-weight:1000;color:#81532f}.dialog h2{font-size:20px;line-height:1.15;color:#3e6038;margin:5px 0}.dialog p{font-size:13px;line-height:1.5;margin:7px 0}
+.explain{background:#dce8c9;border-left:4px solid #66944b;padding:9px;border-radius:5px;font-size:12px;line-height:1.45;margin:9px 0}
+.dialog button{border:2px solid #795234;background:#d9a65e;color:#34291f;border-radius:7px;padding:9px 11px;font-weight:950;font-size:12px;margin:4px 4px 0 0}
+.answer{display:block;width:100%;text-align:left;background:#fff0cd!important;margin:6px 0!important}
+.answer.correct{background:#d7edc9!important;border-color:#4c8a43!important}.answer.wrong{background:#f4c8b7!important;border-color:#a44c36!important}
+.reward{background:#fff0c9;border:2px dashed #b78849;border-radius:8px;padding:8px;font-size:12px;font-weight:900;color:#4a6538;margin:8px 0}
+.toast{position:fixed;right:10px;top:10px;left:auto;bottom:auto;transform:none;background:#192e25;color:#fff0c9;border:2px solid #d3ad70;border-radius:8px;padding:8px 12px;font-size:11px;z-index:30;display:none;width:min(320px,calc(100vw - 20px));text-align:center;box-shadow:0 3px 10px #0008}
+@media(min-width:760px){.app{padding:14px}.gamegrid{grid-template-columns:minmax(150px,.8fr) minmax(0,2.8fr) minmax(150px,.8fr);gap:12px}.rail{padding:10px;gap:10px}.railbox{font-size:12px;padding:8px}.railbox strong{font-size:12px}.rail h3{font-size:13px}.proximity{font-size:13px}.proximity strong{font-size:14px}.proximity button{font-size:12px}.act{font-size:12px;padding:10px 8px;min-height:48px}.dpad{grid-template-columns:40px 40px 40px;grid-template-rows:36px 36px 36px}.bottomcard{padding:10px}.bottomcard h3{font-size:14px}.taskline{font-size:12px}}
+@media(max-width:370px){canvas{height:clamp(430px,64svh,650px)}.app{padding:5px}.gamegrid{grid-template-columns:76px minmax(0,1fr) 76px;gap:4px}.rail{padding:5px 4px}.railbox{font-size:9px;padding:5px 3px}.railbox strong{font-size:9px}.big-num{font-size:16px}.pill{font-size:10px;padding:4px 6px}.logo small{font-size:8px}.act{font-size:9px;padding:7px 4px;min-height:40px}.dpad{grid-template-columns:32px 32px 32px;grid-template-rows:28px 28px 28px}.bottomcard{padding:6px}}
+
+/* Phone layout: reports sit above/below a full-width landscape island field. */
+@media(max-width:759px){
+ .app{padding:6px;max-width:none}
+ .gamegrid{display:flex;flex-direction:column;gap:7px}
+ .rail{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;gap:5px;padding:6px}
+ .rail h3{flex:0 0 100%;font-size:11px;margin:0 0 1px}
+ .railbox{flex:1 1 21%;min-width:66px;padding:5px 4px;font-size:9px;line-height:1.25}
+ .railbox strong{font-size:9px;line-height:1.2}
+ .big-num{font-size:16px}
+ .worldpanel{display:grid;grid-template-columns:1fr;gap:0}
+ .worldhead{grid-row:1}
+ .notificationrow{grid-row:2;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .controlbar{display:contents}
+ .dpad{grid-row:4;grid-column:1;display:grid;grid-template-columns:34px 34px 34px;grid-template-rows:29px 29px 29px;gap:3px;padding:6px 0 5px;background:#62442e}
+ .viewport{grid-row:3;grid-column:1;width:100%;overflow:hidden}
+ canvas{width:100%;height:auto;aspect-ratio:31/21;display:block;image-rendering:pixelated}
+ .actionset{grid-row:5;grid-column:1;max-width:none;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px;background:#62442e}
+ .act{font-size:11px;min-height:46px;padding:8px 5px;overflow-wrap:normal;word-break:normal}
+ .legend{grid-row:6;grid-column:1;font-size:9px}
+ .rail:last-child .railbox{flex:1 1 17%;min-width:58px}
+ .instructions{font-size:11px;margin-bottom:7px}
+}
+@media(max-width:390px){
+ .railbox{min-width:60px;font-size:8px;padding:4px 3px}
+ .railbox strong{font-size:8px}
+ .big-num{font-size:15px}
+ .actionset{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .act{font-size:10px}
+ .worldhead{font-size:11px}
+ .questtag,.worldhint{font-size:9px}
+}
+
+
+/* Full-field mobile play layout: HUD and movement controls float inside the land. */
+.viewport{position:relative;background:#65a64c;min-height:420px;overflow:hidden}
+.viewport canvas{width:100%;height:clamp(500px,72svh,820px);aspect-ratio:auto;object-fit:fill}
+.fieldhud{position:absolute;z-index:4;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;line-height:1.15}
+.fieldhud-achievement,.fieldhud-points{display:flex;flex-direction:column;gap:3px;padding:6px 9px;border:2px solid rgba(255,231,166,.9);border-radius:9px;background:rgba(25,57,34,.78);color:#fff1c7;text-shadow:0 1px 2px #20351e;box-shadow:0 2px 7px #20351e55;min-width:92px}
+.fieldhud-achievement span,.fieldhud-points span{font-size:9px;font-weight:950;letter-spacing:.5px}
+.fieldhud-achievement strong,.fieldhud-points strong{font-size:17px;font-weight:1000;color:#ffe08a}
+.fieldhud-points{text-align:right;align-items:flex-end}
+.viewport .dpad{position:absolute;z-index:5;left:50%;bottom:9px;transform:translateX(-50%);margin:0;padding:7px;background:rgba(34,69,38,.68);border:1px solid rgba(255,239,183,.42);border-radius:12px;grid-template-columns:42px 42px 42px;grid-template-rows:36px 36px 36px;gap:4px}
+.viewport .dpad button{font-size:17px;border-radius:8px;touch-action:manipulation}
+.controlbar{padding:8px;background:#62442e}
+@media(max-width:759px){
+ .app{padding:5px}
+ .viewport{width:100%;min-height:0}
+ .viewport canvas{height:clamp(540px,76svh,720px);width:100%;aspect-ratio:auto;image-rendering:auto}
+ .controlbar{display:flex;flex-direction:column;gap:0;padding:7px;background:#62442e}
+ .controlbar .dpad{display:none}
+ .actionset{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;background:transparent;gap:6px}
+ .act{min-height:43px;font-size:10px}
+ .legend{font-size:9px}
+}
+@media(max-width:390px){
+ .viewport canvas{height:clamp(520px,74svh,680px)}
+ .fieldhud-achievement,.fieldhud-points{padding:5px 7px;min-width:84px}
+ .fieldhud-achievement strong,.fieldhud-points strong{font-size:15px}
+ .viewport .dpad{grid-template-columns:38px 38px 38px;grid-template-rows:33px 33px 33px;bottom:8px}
+}
+
+/* Clean mobile farmland HUD: all controls sit over the green field. */
+.notificationrow{display:none!important}
+.viewport{position:relative;isolation:isolate;background:#65a64c;overflow:hidden}
+.viewport canvas{display:block;width:100%;height:clamp(590px,82svh,900px);aspect-ratio:auto;object-fit:fill}
+.fieldcontrols{position:absolute;z-index:6;left:0;right:0;bottom:9px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 6px 8px;pointer-events:none}
+.fieldcontrols button{pointer-events:auto;touch-action:manipulation}
+.viewport .dpad{position:static;transform:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;margin:0;padding:5px 9px;background:rgba(23,64,35,.68);border:1px solid rgba(255,239,183,.58);border-radius:30px;box-shadow:0 2px 8px #173d2c55}
+.viewport .dpad button{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;font-size:17px;background:#f4d28e;border:2px solid #9b713e;box-shadow:0 2px 0 #65452d}
+.fieldactions{width:100%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px}
+.roundact{width:53px;height:53px;border:2px solid #fff0c5;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#1e3020;box-shadow:0 3px 0 #344a2e,0 2px 7px #183d2b77;padding:2px;line-height:1;background:#e8c46e}
+.roundact span{font-size:18px}.roundact small{font-size:8px;font-weight:1000;line-height:1.1;margin-top:2px}
+.roundact.gather{background:#f1c46e}.roundact.plant{background:#9fd36f}.roundact.build{background:#eaa477}
+.gather-stack{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto}
+.roundact.reset-round{width:31px;height:31px;flex:0 0 31px;background:#e9a18c;border:1.5px solid #fff0c5;box-shadow:0 2px 0 #754b3b,0 1px 4px #183d2b66;padding:1px}
+.roundact.reset-round span{font-size:17px;line-height:1}.roundact.reset-round small{font-size:6px;margin-top:0}
+.fieldpill{border:2px solid #f5e4b7;border-radius:18px;padding:8px 10px;font-size:10px;line-height:1;font-weight:1000;color:#203322;background:#e6d18b;box-shadow:0 3px 0 #4c5c35;white-space:nowrap}
+.fieldpill.quizpill{background:#b9d77b}.fieldpill.nextpill{background:#f4d18b}.fieldpill.helppill{background:#a8d6d2}.fieldpill.learnpill{background:#d5b5e4}
+.fieldpill:disabled{opacity:.55;filter:saturate(.55)}
+.fieldhud{top:8px;left:8px;right:8px}
+@media(max-width:390px){
+ .viewport canvas{height:clamp(520px,74svh,680px)}
+ .fieldcontrols{gap:6px;bottom:7px;padding:5px 3px}
+ .viewport .dpad{gap:5px;padding:4px 7px}
+ .viewport .dpad button{width:32px;height:32px;font-size:15px}
+ .roundact{width:47px;height:47px}.roundact span{font-size:16px}.roundact small{font-size:7px}
+ .fieldpill{font-size:9px;padding:7px 8px}
+}
+@media(min-width:760px){.viewport canvas{height:clamp(650px,78svh,900px)}.fieldcontrols{gap:10px}.roundact{width:60px;height:60px}.roundact span{font-size:21px}.roundact small{font-size:9px}.fieldpill{font-size:12px;padding:10px 14px}}
+
+
+/* Revised field HUD and compact four-corner controls */
+.fieldhud{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:5px}
+.fieldhud-achievement{grid-column:1;justify-self:start}
+.fieldhud-quiz{grid-column:2;justify-self:center;pointer-events:auto}
+.fieldhud-points{grid-column:3;justify-self:end}
+.fieldhud-quiz .fieldpill{font-size:10px;padding:7px 10px;border-radius:18px;box-shadow:0 2px 0 #4c5c35}
+.taskticker{position:absolute;z-index:5;top:64px;left:8px;right:8px;height:27px;overflow:hidden;border:1px solid rgba(255,231,166,.85);border-radius:14px;background:rgba(25,57,34,.78);color:#fff1c7;display:flex;align-items:center;pointer-events:none}
+.taskticker-track{display:inline-block;white-space:nowrap;padding-left:100%;font-size:11px;font-weight:900;letter-spacing:.2px;animation:taskScroll 18s linear infinite}
+@keyframes taskScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.fieldcontrols{bottom:8px;gap:6px;padding:5px 5px 7px}
+.fieldutility{display:flex;justify-content:center;gap:12px;pointer-events:auto}
+.fieldutility .fieldpill{font-size:9px;padding:5px 9px}
+.fieldcontrol-row{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px}
+.fieldside-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.left-actions{justify-content:flex-start}.right-actions{justify-content:flex-end}
+.roundact.next-round{background:#f0d18a;transition:box-shadow .25s ease,transform .25s ease,filter .25s ease}
+.roundact.next-round:disabled{opacity:.48;filter:saturate(.45)}
+@keyframes nextPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,91,.0),0 2px 0 #80622b;transform:scale(1)}50%{box-shadow:0 0 0 5px rgba(255,211,91,.28),0 0 18px 6px rgba(255,196,55,.9),0 2px 0 #80622b;transform:scale(1.06)}}
+.roundact.next-round.is-unlocked{opacity:1;filter:none;animation:nextPulse 1.35s ease-in-out infinite;border:2px solid #fff2a6}
+.roundact.next-round.is-unlocked:disabled{opacity:1;filter:none}
+.viewport .dpad{position:static;transform:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;margin:0;padding:4px 5px;background:rgba(23,64,35,.68);border:1px solid rgba(255,239,183,.58);border-radius:28px}
+.viewport .dpad button{width:31px;height:31px;font-size:14px}
+.roundact{width:49px;height:49px}
+.roundact span{font-size:16px}.roundact small{font-size:7px}
+@media(max-width:390px){
+ .fieldhud{left:6px;right:6px;gap:3px}
+ .fieldhud-achievement,.fieldhud-points{min-width:75px;padding:4px 6px}
+ .fieldhud-achievement span,.fieldhud-points span{font-size:8px}
+ .fieldhud-achievement strong,.fieldhud-points strong{font-size:14px}
+ .fieldhud-quiz .fieldpill{font-size:8px;padding:6px 7px}
+ .taskticker{top:59px;height:24px}
+ .taskticker-track{font-size:10px}
+ .fieldcontrols{bottom:6px;gap:5px;padding:4px 3px 6px}
+ .roundact{width:43px;height:43px}.roundact span{font-size:14px}.roundact small{font-size:6px}
+ .viewport .dpad{gap:3px;padding:3px 4px}
+ .viewport .dpad button{width:27px;height:27px;font-size:12px}
+ .fieldutility .fieldpill{font-size:8px;padding:4px 8px}
+}
+
+
+/* Expanded immersive green farmland and optional map legend */
+@media(max-width:759px){
+ html,body{background:#2f713e}
+ .app{background:#2f713e;padding:3px}
+ .worldpanel{background:#4d9a49;border:3px solid #8fbd64;border-radius:12px}
+ .worldhead{background:#28643b;border-bottom:2px solid #9bc66a;color:#fff0c8}
+ .viewport{background:#65a64c;min-height:0}
+ .viewport canvas{height:clamp(540px,76svh,720px);width:100%;aspect-ratio:auto;object-fit:fill;image-rendering:auto}
+ .legend{background:#e9dfb9;color:#3e5634;border:1px solid #a2b96d;border-radius:0 0 8px 8px;font-size:10px;line-height:1.4;padding:7px 9px}
+ .legend summary{font-weight:900;cursor:pointer;color:#365d35}
+ .legend div{padding-top:5px}
+}
+@media(min-width:760px){.viewport canvas{height:clamp(620px,78svh,820px);image-rendering:auto}}
+
+
+/* Final phone layout: action pairs at the edges, four-way pad in the centre. */
+@media(max-width:759px){
+ .viewport{background:#65a64c;min-height:0}
+ .viewport canvas{height:clamp(620px,80svh,900px);width:100%;aspect-ratio:auto;object-fit:fill;image-rendering:auto}
+ .fieldcontrols{left:0;right:0;bottom:10px;padding:5px 7px 8px;gap:7px}
+ .fieldutility{justify-content:center;gap:16px}
+ .fieldcontrol-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:5px;width:100%}
+ .fieldside-actions{display:flex;align-items:center;gap:6px;min-width:0}
+ .left-actions{justify-content:flex-start}
+ .right-actions{justify-content:flex-end}
+ .roundact{width:48px;height:48px;flex:0 0 48px}
+ .roundact span{font-size:16px}.roundact small{font-size:7px}
+ .viewport .dpad{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:4px 5px;margin:0;position:static;transform:none;border-radius:28px}
+ .viewport .dpad button{width:31px;height:31px;flex:0 0 31px;font-size:14px}
+}
+@media(max-width:390px){
+ .viewport canvas{height:clamp(600px,79svh,850px)}
+ .fieldcontrol-row{gap:3px}
+ .fieldside-actions{gap:4px}
+ .roundact{width:43px;height:43px;flex-basis:43px}
+ .roundact span{font-size:14px}.roundact small{font-size:6px}
+ .viewport .dpad{gap:3px;padding:3px 4px}
+ .viewport .dpad button{width:27px;height:27px;flex-basis:27px;font-size:12px}
+}
+
+/* Definitive mobile control dock: two action buttons on each side, D-pad centred. */
+@media(max-width:759px){
+ .fieldcontrols{
+   position:absolute!important;left:0!important;right:0!important;bottom:8px!important;
+   display:flex!important;flex-direction:column!important;align-items:stretch!important;
+   gap:9px!important;padding:5px 10px 8px!important;box-sizing:border-box!important;
+   pointer-events:none!important;
+ }
+ .fieldutility{order:0!important;display:flex!important;justify-content:center!important;gap:18px!important;width:100%!important;pointer-events:auto!important}
+ .fieldcontrol-row{
+   order:1!important;width:100%!important;display:grid!important;
+   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+   align-items:center!important;justify-items:stretch!important;gap:5px!important;
+ }
+ .fieldside-actions{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important}
+ .left-actions{grid-column:1!important;justify-content:flex-start!important}
+ .fieldcontrol-row>.dpad{grid-column:2!important;justify-self:center!important}
+ .right-actions{grid-column:3!important;justify-content:flex-end!important}
+ .roundact{width:44px!important;height:44px!important;flex:0 0 44px!important;box-sizing:border-box!important}
+ .gather-stack{gap:4px!important}
+ .roundact.reset-round{width:29px!important;height:29px!important;flex-basis:29px!important}
+ .roundact.reset-round span{font-size:16px!important}.roundact.reset-round small{font-size:5.5px!important}
+ .roundact span{font-size:15px!important}.roundact small{font-size:6.5px!important}
+ .viewport .dpad{position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:4px!important;border-radius:28px!important}
+ .viewport .dpad button{width:29px!important;height:29px!important;flex:0 0 29px!important;padding:0!important;font-size:13px!important;border-radius:50%!important}
+}
+@media(max-width:390px){
+ .fieldcontrols{padding-left:7px!important;padding-right:7px!important;gap:8px!important}
+ .fieldcontrol-row{gap:3px!important}
+ .fieldside-actions{gap:3px!important}
+ .roundact{width:41px!important;height:41px!important;flex-basis:41px!important}
+ .gather-stack{gap:3px!important}
+ .roundact.reset-round{width:27px!important;height:27px!important;flex-basis:27px!important}
+ .roundact.reset-round span{font-size:15px!important}.roundact.reset-round small{font-size:5px!important}
+ .roundact span{font-size:14px!important}.roundact small{font-size:6px!important}
+ .viewport .dpad{gap:2px!important;padding:3px!important}
+ .viewport .dpad button{width:26px!important;height:26px!important;flex-basis:26px!important;font-size:12px!important}
+}
+
+/* Help and Learn sit beside the quiz checkpoint in the upper HUD. */
+.fieldhud-quiz{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.fieldhud-quiz .fieldpill{font-size:9px;padding:5px 7px;border-radius:15px;box-shadow:0 2px 0 #4c5c35}
+.fieldhud-quiz .helppill{background:#a8d6d2}
+.fieldhud-quiz .learnpill{background:#d5b5e4}
+.fieldutility{display:none!important}
+@media(max-width:390px){
+ .fieldhud-quiz{gap:3px}
+ .fieldhud-quiz .fieldpill{font-size:7px;padding:4px 5px;border-width:1px}
+ .fieldhud-quiz .quizpill{font-size:7px;padding:4px 5px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">TWINVERSE <small>ECOWORLD · LEARN BY EXPLORING</small></div>
+ <div class="topstats">
+  <div class="pill">⭐ LV <b id="level">1</b></div><div class="pill">🏅 XP <b id="xp">0</b></div><div class="pill">🪙 Points: <b id="tgp">0</b> TGP</div><button class="points-submit" id="submitPoints" type="button">📨 Submit Points</button>
+ </div>
+</header>
+<div class="instructions"><b>HOW TO PLAY:</b> Use the arrow buttons to walk. Move close to a marked object. A clear location message appears above the field, never over your player. Tree 1–6 each provide 1 wood once. Three blocks cost 6 wood + 3 stone in total. Build at the labelled Block-home. Answer the question to earn TGP. Your learning and island achievements update in the side panels.</div>
+
+<main class="gamegrid">
+ <aside class="rail">
+  <h3>📘 Learning report</h3>
+  <div class="railbox"><strong>Lessons discovered</strong><span class="big-num" id="lessons">0/5</span><div class="bar"><i id="learnBar"></i></div></div>
+  <div class="railbox"><strong>Quiz answers</strong><span class="big-num" id="quizScore">0/3</span><div class="bar"><i id="quizBar"></i></div></div>
+  <div class="railbox"><strong>Knowledge badges</strong><div id="badges">None yet</div></div>
+  <div class="railbox"><strong>Next learning step</strong><span id="nextLearn">Approach the first stone.</span></div>
+ </aside>
+
+ <section class="worldpanel">
+  <div class="worldhead"><span>🌾 TWINVERSE FARMLAND · PLOT GRID</span><small id="levelTag">EXPLORER · LEVEL 1</small></div>
+  <div class="notificationrow" aria-label="Island notifications" hidden>
+   <div class="questtag" id="quest">QUEST 1 · Find the first stone<br>Walk toward the grey stone.</div>
+   <div class="worldhint" id="worldHint">Land parcels are fixed square plots. The translucent mesh watermark moves above them.</div>
+   <div class="proximity" id="proximity" aria-live="polite"><div class="tag" id="popTag">FIELD DISCOVERY</div><strong id="popTitle">You found something!</strong><p id="popSummary"></p><button id="enlarge">Enlarge knowledge</button></div>
+  </div>
+  <div class="viewport" aria-label="Island playground">
+   <canvas id="map" width="620" height="420" role="img" aria-label="Full green farmland field with square plots, moving mesh, explorer, trees, stones and block-home"></canvas>
+   <div class="fieldhud" aria-label="Live game status">
+    <div class="fieldhud-achievement"><span>🏅 ACHIEVEMENTS</span><strong id="fieldAchievements">0/4</strong></div>
+    <div class="fieldhud-quiz">
+     <button class="fieldpill helppill" id="help" type="button">Help</button>
+     <button class="fieldpill learnpill" id="interact" type="button">Learn</button>
+     <button class="fieldpill quizpill" id="levelChallenge" type="button">❓ Level 1 Quiz</button>
+    </div>
+   <div class="fieldhud-points"><span>🪙 POINTS</span><strong><b id="fieldPoints">0</b> TGP</strong></div>
+   </div>
+   <div class="taskticker" aria-label="Current level task"><div class="taskticker-track" id="fieldTask">LEVEL 1 · Complete the starter tasks and checkpoint</div></div>
+   <div class="fieldcontrols" aria-label="Farmland controls">
+    <div class="fieldcontrol-row">
+     <div class="fieldside-actions left-actions"><div class="gather-stack"><button class="roundact gather" id="gather" type="button"><span>🪓</span><small>Gather</small></button><button class="roundact reset-round" id="resetGame" type="button" aria-label="Reset game" title="Reset game"><span>↻</span><small>Reset</small></button></div><button class="roundact build" id="build" type="button"><span>🧱</span><small>Build</small></button></div>
+     <div class="dpad" aria-label="Movement controls"><button class="left" data-dir="left">◀</button><button class="up" data-dir="up">▲</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
+     <div class="fieldside-actions right-actions"><button class="roundact plant" id="plant" type="button"><span>🌱</span><small>Plant</small></button><button class="roundact next-round" id="nextLevel" type="button" disabled><span>➡️</span><small>Next</small></button></div>
+    </div>
+   </div>
+  </div>
+  <details class="legend"><summary>🌿 Farmland map information (optional)</summary><div>Square outlines = fixed farmland plots · Moving translucent grid = visual mesh layer · NFT plot mapping is planned for a later stage. 🪨 Stones · 🌳 Trees · ⛏️ Mining rig.</div></details>
+ </section>
+
+ <aside class="rail">
+  <h3>🌿 Island report</h3>
+  <div class="railbox"><strong>Game achievements</strong><span class="big-num" id="gameAchievements">0/4</span><div class="bar"><i id="gameBar"></i></div></div>
+  <div class="railbox"><strong>Resources</strong>🪵 Wood <b id="wood">0</b><br>🪨 Stone <b id="stone">0</b><br>🌱 Trees <b id="trees">0</b></div>
+  <div class="railbox"><strong>Island badges</strong><div id="gameBadges">None yet</div></div>
+  <div class="railbox"><strong>Next island task</strong><span id="nextGame">Find stone 1.</span></div>
+  <div class="railbox"><strong>Wallet reward balance</strong><span class="big-num" id="tgpSide">0 TGP</span><div class="note">TGP = Twinverse Game Points. Prototype reward points only.</div></div>
+ </aside>
+</main>
+
+<div class="bottomrow">
+ <section class="bottomcard"><h3>🧭 Ten-Level Island Journey</h3><div class="stage-pill" id="campaignProgress">LEVEL 1 OF 10 · 0 COMPLETED</div><div class="taskline" id="levelMission">Complete the starter lessons, answer the Stone 2 checkpoint and build all 3 linked blocks.</div><div class="bar"><i id="campaignBar"></i></div><div class="note" id="levelStatus">Complete the current level objectives to unlock the next island.</div></section>
+ <section class="bottomcard"><h3>⛓️ Block-home progress</h3><div class="taskline" id="blockProgress">Block 0 · Genesis foundation not yet built.</div><div class="bar"><i id="blockBar"></i></div><div class="taskline"><b>Earn TGP:</b> lessons +5, correct answers +10, island milestones +5. Points are for this game prototype.</div><div class="note">Progress saves on this device in this browser. No wallet or real blockchain connection is active.</div></section>
+</div>
+</div>
+
+<div class="overlay" id="dialogOverlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+ <div class="dialog">
+  <div class="kicker" id="dialogKicker">TWINVERSE FIELD KNOWLEDGE</div>
+  <h2 id="dialogTitle">A discovery</h2>
+  <div id="dialogContent"></div>
+  <div id="dialogButtons"><button id="dialogClose">Back to island</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$("map");
+// Render the 620×420 game world on a 2× backing store for sharper text and edges.
+canvas.width=1240;canvas.height=840;
+const ctx=canvas.getContext("2d");ctx.scale(2,2);ctx.imageSmoothingEnabled=true;
+const SAVE="twinverseEcoWorldV6";
+const initial=()=>({x:205,y:515,wood:0,stone:0,trees:0,blocks:0,xp:0,tgp:0,lessons:[],quizzes:[],achievements:[],harvestedTrees:[],collectedStones:[],campaignLevel:1,completedLevels:[],rewardedLevels:[],campaignAnswers:[],nextReadyAt:0,activeObject:null,seenIntro:false});
+let s=initial();try{const old=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem("twinverseEcoWorldV5")||localStorage.getItem("twinverseEcoWorldV4")||"null");if(old)s={...s,...old};if(!Array.isArray(s.harvestedTrees))s.harvestedTrees=[];if(!Array.isArray(s.collectedStones)){const already= Math.min(3,Math.max(0,(s.stone||0)+(s.blocks||0)));s.collectedStones=["stone1","stone2","stone3"].slice(0,already);s.stone=Math.min(Math.max(0,s.stone||0),Math.max(0,3-(s.blocks||0)));}if(!Array.isArray(s.completedLevels))s.completedLevels=[];if(!Array.isArray(s.campaignAnswers))s.campaignAnswers=[];if(!Array.isArray(s.rewardedLevels))s.rewardedLevels=[];if(typeof s.nextReadyAt!=="number")s.nextReadyAt=0;if(!s.campaignLevel)s.campaignLevel=1;
+// Repair older saves where the activity was completed but its learning flag was not written.
+if(!Array.isArray(s.lessons))s.lessons=[];if(!Array.isArray(s.quizzes))s.quizzes=[];if(!Array.isArray(s.achievements))s.achievements=[];
+if((s.harvestedTrees||[]).length>0&&!s.lessons.includes("tree"))s.lessons.push("tree");
+if((s.blocks||0)>0&&!s.lessons.includes("home"))s.lessons.push("home");
+if(s.achievements.includes("quiz1")&&!s.quizzes.includes("stone2"))s.quizzes.push("stone2");
+if(s.achievements.includes("stone1")&&!s.lessons.includes("stone1"))s.lessons.push("stone1");
+if(s.quizzes.includes("stone2")&&!s.lessons.includes("stone1")){s.lessons.push("stone1");if(!s.achievements.includes("stone1"))s.achievements.push("stone1");}
+}catch(e){}
+const objects=[
+ {id:"stone1",type:"stone",x:92,y:175,r:38},
+ {id:"stone2",type:"stone",x:315,y:270,r:38},
+ {id:"stone3",type:"stone",x:70,y:500,r:38},
+ {id:"tree1",type:"tree",x:95,y:390,r:43},
+ {id:"tree2",type:"tree",x:350,y:385,r:43},
+ {id:"tree3",type:"tree",x:205,y:95,r:43},
+ {id:"tree4",type:"tree",x:70,y:60,r:43},
+ {id:"tree5",type:"tree",x:350,y:70,r:43},
+ {id:"tree6",type:"tree",x:200,y:550,r:43},
+ {id:"home",type:"home",x:310,y:465,r:55}
+];
+const lessons={
+ stone1:{title:"Blockchain starts with a record",body:"A blockchain is a digital ledger: a record of information shared and maintained by a network of computers. Transactions or other data are collected and organised according to the network's rules.",analogy:"ISLAND CONNECTION: When you collect a stone, the game records that action in your island inventory. Imagine a network recording many such events in an organised ledger. The stone is a learning symbol—not a real blockchain transaction.",reward:5},
+ tree:{title:"Smart contracts are rule-based programs",body:"A smart contract is code deployed on a blockchain. It can automatically carry out actions when specified conditions are met. For example, a game could award a digital badge after a task is verified.",analogy:"ISLAND CONNECTION: Planting a tree is like triggering a game rule: if the player has a sapling and chooses a planting spot, the game updates the island. Real smart contracts execute code under blockchain network rules.",reward:5},
+ home:{title:"A blockchain is built from linked blocks",body:"A block groups data and commonly includes a reference to the previous block's hash. This linking creates an ordered chain. The first block is often called the genesis block.",analogy:"ISLAND CONNECTION: Your shelter is built in stages. Each new construction stage represents another block linked to the one before it. This is a simplified visual model; real blockchains use cryptography and consensus.",reward:5}
+};
+const stages=[
+ {title:"Genesis Island",mission:"Discover the ledger, smart contracts and linked blocks. Answer the first checkpoint and build all 3 blocks.",q:"What is the main purpose of a blockchain ledger?",opts:["To keep an organised record of data or transactions shared across a network","To make every computer run faster","To store only photographs"],correct:0,explain:"A blockchain ledger records information in an ordered way and is maintained according to the network's rules."},
+ {title:"Hash Mountain",mission:"Learn how a hash helps identify data. Complete the hash checkpoint.",q:"What does a cryptographic hash produce?",opts:["A fixed-length output calculated from input data","A physical copy of a computer","A password that can always be reversed"],correct:0,explain:"A hash function maps input data to a fixed-length digest. Changing the input normally changes the digest."},
+ {title:"Decentralised Village",mission:"Explore how a distributed network avoids relying on one central operator.",q:"What is a key idea behind decentralisation?",opts:["Control and record-keeping are shared across multiple participants","One person controls every record","All data is kept on one offline phone"],correct:0,explain:"Decentralised systems distribute participation and verification across multiple network participants."},
+ {title:"Consensus Bridge",mission:"Discover how network participants agree on valid records.",q:"What is a consensus mechanism used for?",opts:["Helping network participants agree on valid transactions or state","Choosing the colour of a token","Increasing a phone's battery capacity"],correct:0,explain:"Consensus rules help nodes agree on the accepted state of a blockchain."},
+ {title:"Smart Contract Grove",mission:"Study rule-based blockchain programs and their conditions.",q:"When does a smart contract execute its programmed action?",opts:["When its coded conditions and transaction rules are satisfied","Whenever a user opens a camera","Only when a paper contract is printed"],correct:0,explain:"Smart contracts are programs that run according to code and blockchain execution rules."},
+ {title:"NFT Farmland",mission:"Explore how a unique digital token can represent a distinct plot.",q:"What can an NFT represent?",opts:["A distinct token associated with a particular digital or recorded asset","Only a cryptocurrency with identical units","A guaranteed increase in land value"],correct:0,explain:"An NFT is a non-fungible token designed to be distinguishable from other tokens. It does not by itself prove legal land ownership."},
+ {title:"Wallet Pass",mission:"Learn the difference between a public address and a private key.",q:"What should a wallet owner keep secret?",opts:["The private key or recovery phrase","The public wallet address","A public blockchain transaction ID"],correct:0,explain:"A private key or recovery phrase controls access to assets. It must never be shared."},
+ {title:"Tokenisation Market",mission:"Understand how a token can represent a defined unit or right.",q:"What is tokenisation?",opts:["Representing an asset, right or unit digitally using tokens","Turning every token into physical cash automatically","Removing all legal requirements from an asset"],correct:0,explain:"Tokenisation creates digital token representations. Legal rights still depend on the underlying agreements and applicable law."},
+ {title:"Network Fee Pass",mission:"Discover why blockchain transactions may require network fees.",q:"Why do many blockchain networks charge transaction fees?",opts:["To compensate network resources and help manage transaction demand","To guarantee every token rises in price","To make transactions completely private"],correct:0,explain:"Fees can compensate validators or network operators and help allocate limited block space."},
+ {title:"EcoWorld Founder",mission:"Complete the final knowledge checkpoint and graduate as a Twinverse EcoWorld explorer.",q:"Which practice is essential for protecting a self-custody wallet?",opts:["Keep recovery details private and verify transaction details before signing","Send the recovery phrase to support staff","Reuse unknown links to connect the wallet"],correct:0,explain:"Protect recovery details, verify addresses and transaction permissions, and avoid suspicious links or requests."}
+];
+let currentObject=null,dialogMode=null,toastTimeout=null;
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}}
+function buildPointsReport(){
+ const completed=(s.completedLevels||[]).slice().sort((a,b)=>a-b);
+ const badges=(s.achievements||[]).join(", ")||"None";
+ const date=new Date().toLocaleString();
+ return [
+  "TWINVERSE ECOWORLD — POINTS SUBMISSION",
+  "Player: EcoWorld explorer",
+  "Total TGP Points: "+s.tgp,
+  "XP: "+s.xp,
+  "Current Level: "+(s.campaignLevel||1)+" / 10",
+  "Levels completed: "+(completed.length?completed.join(", "):"None"),
+  "Resources: Wood "+s.wood+", Stone "+s.stone+", Trees "+s.trees,
+  "Blocks built: "+s.blocks+" / 3",
+  "Achievements: "+badges,
+  "Submission time: "+date,
+  "Note: TGP are prototype game points recorded in this browser; no blockchain transfer is involved."
+ ].join("\n");
+}
+async function submitPoints(){
+ const report=buildPointsReport();
+ let copied=false;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(report);copied=true;}
+  else {const box=document.createElement("textarea");box.value=report;box.style.position="fixed";box.style.opacity="0";document.body.appendChild(box);box.select();copied=document.execCommand("copy");box.remove();}
+ }catch(e){copied=false;}
+ const subject="Twinverse EcoWorld Points Submission";
+ const body=report;
+ const mailto="mailto:twinversenft@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ toast(copied?"Points report copied. Opening your email app — review and tap Send.":"Opening your email app with your points report. Review and tap Send.");
+ setTimeout(()=>{window.location.href=mailto;},250);
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function draw(){
+ // Landscape camera: map the old island coordinates into a wide field while
+ // keeping the explorer, trees and buildings upright.
+ rect(0,0,620,420,"#65a64c");
+ for(let i=0;i<360;i++){let x=(i*71)%620,y=(i*113)%420;rect(x,y,2+(i%3),2,i%4===0?"#8bbb58":"#559547")}
+ // Permanent farmland parcels: a quiet square plot grid cut into the land.
+ // This is the underlying cadastral layer; later, individual cells can become NFT plots.
+ ctx.save();
+ const cellW=62,cellH=52;
+ for(let row=0;row<8;row++)for(let col=0;col<10;col++){
+  const x=28+col*cellW,y=row*cellH;
+  if((row+col)%2===0){ctx.fillStyle="rgba(223,218,151,0.055)";ctx.fillRect(x,y,cellW,cellH)}
+ }
+ ctx.strokeStyle="rgba(40,91,47,0.30)";ctx.lineWidth=1;
+ for(let x=28;x<=648;x+=cellW){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke()}
+ for(let y=0;y<=416;y+=cellH){ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(648,y);ctx.stroke()}
+ // Subtle stronger parcel boundaries every two cells.
+ ctx.strokeStyle="rgba(32,78,41,0.34)";ctx.lineWidth=1.7;
+ for(let x=28;x<=648;x+=cellW*2){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke()}
+ for(let y=0;y<=416;y+=cellH*2){ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(648,y);ctx.stroke()}
+ ctx.restore();
+ // Translucent moving mesh watermark floats visually above the permanent land plots.
+ ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle="#f5f0d0";ctx.lineWidth=1.2;
+ const drift=(Date.now()/90)%34;
+ for(let x=-34+drift;x<650;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-70,420);ctx.stroke()}
+ for(let y=-34+drift;y<455;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(620,y+38);ctx.stroke()}
+ ctx.restore();
+ // Subtle land texture is painted before the cadastral plot grid and moving mesh,
+ // so neither overlay is erased by a later background repaint.
+ for(let i=0;i<48;i++){let x=35+(i*59)%545,y=35+(i*97)%365;rect(x,y,3,3,"#3f8744")}
+ const point=o=>({x:620-o.y,y:o.x});
+ // dotted route joining the landmarks
+ const route=[{x:620-515,y:205},{x:620-390,y:95},{x:620-175,y:92},{x:620-270,y:315},{x:620-465,y:310}];
+ ctx.strokeStyle="#c6a96c";ctx.lineWidth=6;ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(route[0].x,route[0].y);route.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+ objects.forEach(o=>{
+  const p=point(o);
+  if(o.type==="stone"){
+   circle(p.x,p.y+5,17,"#697b70");circle(p.x-5,p.y-4,13,"#9ba895");rect(p.x-10,p.y+8,21,4,"#53685c");
+   ctx.fillStyle="#fff0b8";ctx.font="700 15px Arial, sans-serif";ctx.fillText(o.id==="stone1"?"1":o.id==="stone2"?"2":"3",p.x-4,p.y+4);
+  }
+  if(o.type==="tree"){
+   // Three separate, numbered wood sources. A harvested tree remains visible.
+   rect(p.x-5,p.y+4,11,36,"#724729");circle(p.x,p.y-12,25,"#28633b");circle(p.x-14,p.y-18,17,"#347b43");circle(p.x+14,p.y-17,17,"#3b8545");
+   ctx.fillStyle="#fff0c9";ctx.strokeStyle="#80542f";ctx.lineWidth=2;
+   ctx.beginPath();ctx.roundRect(p.x-37,p.y-62,74,23,5);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#304f30";ctx.font="700 13px Arial, sans-serif";ctx.textAlign="center";
+   ctx.fillText((s.harvestedTrees.includes(o.id)?"✓ ":"")+"TREE "+o.id.slice(-1),p.x,p.y-46);ctx.textAlign="start";
+  }
+  if(o.type==="home"){
+   // Block-home is represented as a compact ASIC mining rig enclosure.
+   // Tiny gears rotate continuously while the game redraws the animated mesh.
+   const rx=p.x-39, ry=p.y-24, rw=78, rh=64;
+   // shadow and feet
+   ctx.fillStyle="rgba(25,48,30,.28)";ctx.beginPath();ctx.ellipse(p.x,p.y+44,47,8,0,0,Math.PI*2);ctx.fill();
+   rect(rx+7,ry+rh-2,9,10,"#3d4740");rect(rx+rw-16,ry+rh-2,9,10,"#3d4740");
+   // rugged metal outer case
+   ctx.fillStyle="#53665b";ctx.strokeStyle="#263d35";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(rx,ry,rw,rh,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#82968a";ctx.fillRect(rx+5,ry+5,rw-10,7);
+   // front glass window
+   ctx.fillStyle="#183b37";ctx.strokeStyle="#b4c7a0";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(rx+8,ry+15,rw-16,34,4);ctx.fill();ctx.stroke();
+   // rotating gear wheels inside the viewing window
+   const spin=Date.now()/260;
+   function gear(gx,gy,r,teeth,phase){
+    ctx.save();ctx.translate(gx,gy);ctx.rotate(spin*(phase||1));ctx.fillStyle="#d6b45e";ctx.strokeStyle="#fff0a8";ctx.lineWidth=1.5;
+    ctx.beginPath();for(let k=0;k<teeth*2;k++){const a=k*Math.PI/teeth,rr=k%2===0?r:r*.76;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#34534a";ctx.beginPath();ctx.arc(0,0,r*.28,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f7df8b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.48,0);ctx.lineTo(r*.48,0);ctx.moveTo(0,-r*.48);ctx.lineTo(0,r*.48);ctx.stroke();ctx.restore();
+   }
+   gear(rx+25,ry+32,10,8,1);gear(rx+51,ry+32,8,7,-1);
+   // ventilation slots and status LEDs
+   for(let k=0;k<4;k++)rect(rx+12+k*14,ry+53,8,3,"#263e38");
+   circle(rx+rw-11,ry+10,3,"#a8e36c");circle(rx+rw-21,ry+10,2,"#f3c76c");
+   // label plate
+   ctx.fillStyle="#fff0c9";ctx.strokeStyle="#80542f";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-53,ry-28,106,22,5);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#304f30";ctx.font="700 12px Arial, sans-serif";ctx.textAlign="center";ctx.fillText("BLOCK-HOME RIG",p.x,ry-13);ctx.textAlign="start";
+   // Each completed block lights one amber indicator on the rig.
+   for(let i=0;i<3;i++){circle(rx+20+i*19,ry+rh+2,3,i<s.blocks?"#ffdc70":"#59685d")}
+  }
+ });
+ // Upright explorer, positioned using the rotated-world coordinate mapping.
+ const px=620-s.y,py=s.x;
+ circle(px,py+5,10,"#315b39");rect(px-6,py-18,12,17,"#e5ae78");rect(px-7,py-22,14,7,"#563322");rect(px-7,py-1,6,15,"#315d9a");rect(px+1,py-1,6,15,"#315d9a");rect(px-8,py+13,7,5,"#493326");rect(px+2,py+13,7,5,"#493326");rect(px-10,py-5,20,5,"#d85a3c");rect(px-4,py-15,2,2,"#251b15");rect(px+3,py-15,2,2,"#251b15");
+ if(currentObject){let o=objects.find(v=>v.id===currentObject);if(o){let p=point(o);ctx.strokeStyle="#fff17a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,o.r+7,0,Math.PI*2);ctx.stroke()}}
+}
+function near(o){return Math.hypot(s.x-o.x,s.y-o.y)<o.r+30}
+function activeNearby(){return objects.filter(near).sort((a,b)=>Math.hypot(s.x-a.x,s.y-a.y)-Math.hypot(s.x-b.x,s.y-b.y))[0]||null}
+function positionPopup(o){/* notifications are in the strip above the field, never over the explorer */}
+function showPopup(o){
+ currentObject=o.id;s.activeObject=o.id;positionPopup(o);
+ const isQuestion=o.id==="stone2",isTree=o.type==="tree",isHome=o.type==="home",isStone=o.type==="stone";
+ $("popTag").textContent=isQuestion?"CHECKPOINT QUESTION":isTree?"WOOD COLLECTION POINT":isHome?"BUILDING SITE":isStone?"STONE RESOURCE":"FIELD DISCOVERY";
+ $("popTitle").textContent=isQuestion?"Stone 2 · Quiz":isTree?"Tree "+o.id.slice(-1)+" · Wood source":isHome?"Block-home · Build here":"Stone "+o.id.slice(-1)+" · Resource";
+ $("popSummary").textContent=isQuestion?"Answer the blockchain checkpoint, then gather this stone once for building.":isTree?(s.harvestedTrees.includes(o.id)?"This tree has already supplied its wood. Move to another numbered tree for more wood.":"Tap Gather to collect 1 wood from this marked tree. Gathering your first tree also unlocks the smart-contract lesson."):isHome?"This is the building site. Each block costs 2 wood + 1 stone.":(s.collectedStones||[]).includes(o.id)?"This stone has already been collected. Each numbered stone can be collected once.":"Tap Gather once to collect this stone for building. There are 3 numbered stones in Level 1.";
+ $("enlarge").textContent=isQuestion?"Answer question":isTree?(s.harvestedTrees.includes(o.id)?"Find another tree":"Gather wood"):isHome?"Build here":isStone?((s.collectedStones||[]).includes(o.id)?"Stone collected":"Gather stone"):"Enlarge knowledge";
+ $("enlarge").disabled=(isTree&&s.harvestedTrees.includes(o.id))||(isStone&&(s.collectedStones||[]).includes(o.id));
+ $("proximity").classList.add("show");$("worldHint").textContent=isQuestion?"Stone 2 is the quiz marker and one-time stone resource.":isStone?((s.collectedStones||[]).includes(o.id)?"Stone "+o.id.slice(-1)+" already collected.":"Stone "+o.id.slice(-1)+" is a one-time building resource. Tap Gather."):isTree?"Tree "+o.id.slice(-1)+" is marked 🪵 WOOD. Tap Gather once here.":isHome?"🏠 BLOCK-HOME: gather 2 wood + 1 stone, then Build.":"Discovery nearby: tap Enlarge knowledge to read the full explanation.";
+}
+function hidePopup(){currentObject=null;s.activeObject=null;$("proximity").classList.remove("show")}
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$("toast").style.display="none",2400)}
+function openDialog(title,content,kicker="TWINVERSE FIELD KNOWLEDGE",buttons=true){
+ dialogMode="info";$("dialogKicker").textContent=kicker;$("dialogTitle").textContent=title;$("dialogContent").innerHTML=content;
+ $("dialogButtons").innerHTML=buttons?'<button id="dialogClose">Back to island</button>':"";
+ $("dialogOverlay").classList.add("show");if(buttons)$("dialogClose").onclick=closeDialog;
+}
+function closeDialog(){$("dialogOverlay").classList.remove("show");dialogMode=null;update()}
+function lesson(o){
+ let key=o.type==="tree"?"tree":o.id;let l=lessons[key];if(!l)return;
+ if(s.lessons.includes(key)){openDialog(l.title,"<p>"+l.body+"</p><div class='explain'>"+l.analogy+"</div><div class='reward'>Already learned · no repeat reward</div>");return}
+ s.lessons.push(key);s.xp+=8;s.tgp+=l.reward;
+ if(!s.achievements.includes(key))s.achievements.push(key);save();
+ openDialog(l.title,"<p>"+l.body+"</p><div class='explain'>"+l.analogy+"</div><div class='reward'>🎁 Knowledge achievement unlocked: +8 XP · +"+l.reward+" TGP</div>");
+ update();
+}
+function quiz(){
+ const level=s.campaignLevel||1,stage=stages[level-1];
+ if(level===1 && s.quizzes.includes("stone2")){openDialog("Stone 2 · Knowledge checkpoint","<p>You have already completed the Genesis Island checkpoint.</p><div class='reward'>Level 1 checkpoint complete.</div>");return}
+ if(level>1 && s.campaignAnswers.includes(level)){openDialog("Level "+level+" completed","<p>You have already passed this level's knowledge checkpoint.</p><div class='reward'>Use Next level to continue your journey.</div>");return}
+ let content="<p><b>"+stage.q+"</b></p>";
+ stage.opts.forEach((v,i)=>content+="<button class='answer' data-stage-answer='"+i+"'>"+String.fromCharCode(65+i)+". "+v+"</button>");
+ openDialog("Level "+level+" · "+stage.title,content,"LEVEL CHECKPOINT",false);
+ document.querySelectorAll("[data-stage-answer]").forEach(b=>b.onclick=()=>{
+  const ok=Number(b.dataset.stageAnswer)===stage.correct;
+  if(ok){
+   if(level===1){if(!s.quizzes.includes("stone2"))s.quizzes.push("stone2");if(!s.achievements.includes("quiz1")){s.xp+=10;s.tgp+=10;s.achievements.push("quiz1")}}
+   else if(!s.campaignAnswers.includes(level)){s.campaignAnswers.push(level);s.xp+=10;s.tgp+=10}
+   b.classList.add("correct");
+   $("dialogContent").innerHTML+="<div class='reward'>Correct! +10 XP · +10 TGP.<br>"+stage.explain+"</div>";
+  }else{
+   b.classList.add("wrong");
+   $("dialogContent").innerHTML+="<div class='explain'>Not quite. Try again; the next level unlocks only after a correct answer.</div>";
+  }
+  $("dialogButtons").innerHTML='<button id="dialogClose">Return to island</button>';$ ("dialogClose").onclick=closeDialog;update();
+ });
+}
+function interact(o){
+ if(o.id==="stone1")lesson(o);
+ else if(o.id==="stone2")quiz();
+ else if(o.id==="stone3")toast("Stone 3 is a resource. Tap Gather once to collect it.");
+ else if(o.type==="tree"){
+  lesson(o);
+ }else if(o.id==="home"){
+  if(s.blocks>=3){toast("Your 3-block shelter is complete!");return}
+  if(s.wood<2||s.stone<1){toast("Block "+(s.blocks+1)+" needs 2 wood + 1 stone. You have "+s.wood+" wood and "+s.stone+" stone.");return}
+  s.wood-=2;s.stone-=1;s.blocks++;s.xp+=10;s.tgp+=5;s.achievements.push("block"+s.blocks);
+  lesson(o);toast("Block "+s.blocks+" added to your block-home · +5 TGP");
+ }
+ update();
+}
+function resetGame(){
+ if(!window.confirm("Start the game again from Level 1? Your saved progress, points, resources and achievements on this device will be reset."))return;
+ const dailyGate=s.nextReadyAt||0;
+ try{localStorage.removeItem(SAVE)}catch(e){}
+ s=initial();s.nextReadyAt=dailyGate;currentObject=null;hidePopup();
+ update();
+ toast("Game reset. Welcome back to Level 1!");
+}
+function gatherResource(){
+ let o=objects.find(o=>o.id===currentObject)||activeNearby();
+ if(!o){toast("Move close to a tree or stone before gathering.");return}
+ if(o.type==="stone"){if(!Array.isArray(s.collectedStones))s.collectedStones=[];if(s.collectedStones.includes(o.id)){toast("Stone "+o.id.slice(-1)+" has already been collected. Each stone can be gathered only once.");return}if(s.stone>=3-s.blocks){toast("You have collected all the stone needed for the 3 starter blocks.");return}s.collectedStones.push(o.id);s.stone++;s.xp+=2;toast("+1 stone from Stone "+o.id.slice(-1)+" · "+s.stone+" / "+(3-s.blocks)+" needed for remaining blocks.");}
+ else if(o.type==="tree"){if(s.harvestedTrees.includes(o.id)){toast("Tree "+o.id.slice(-1)+" is already harvested. Find another unharvested tree marker (1–6).");return}s.harvestedTrees.push(o.id);s.wood++;s.xp+=2;if(!s.lessons.includes("tree"))lesson(o);toast("+1 wood from Tree "+o.id.slice(-1)+". Wood: "+s.wood+". "+(s.wood<Math.max(0,(3-s.blocks)*2)?"Collect from another unharvested tree.":"You have enough wood for the remaining blocks."));}
+ else{toast("This is a building site. Use Build here.");return}
+ update();if(o.type==="tree")showPopup(o);
+}
+function plantSapling(){
+ let o=objects.find(o=>o.id===currentObject)||activeNearby();
+ if(!o||o.type!=="tree"){toast("Find a numbered 🌳 TREE marker first, then move close to plant.");return}
+ if(s.trees>=2){toast("You have planted both starter saplings.");return}
+ s.trees++;s.xp+=5;s.tgp+=3;s.achievements.push("tree"+s.trees);
+ lesson(o);toast("Sapling planted · +3 TGP eco reward.");update();
+}
+function buildBlock(){
+ let o=objects.find(o=>o.id===currentObject)||activeNearby();
+ if(!o||o.type!=="home"){toast("Move close to the block-home before building.");return}
+ interact(o);
+}
+function interactCurrent(){let o=objects.find(o=>o.id===currentObject)||activeNearby();if(!o){toast("Walk close to Stone 1, Stone 2, a numbered wood tree or the 🏠 Block-home.");return}interact(o)}
+$("enlarge").onclick=()=>{let o=objects.find(o=>o.id===currentObject);if(!o)return;if(o.id==="stone2")quiz();else if(o.type==="tree")gatherResource();else if(o.id==="home")buildBlock();else if(o.id==="stone3")gatherResource();else interact(o)};
+$("submitPoints").onclick=submitPoints;
+$("interact").onclick=interactCurrent;$("gather").onclick=gatherResource;$("resetGame").onclick=resetGame;$("levelChallenge").onclick=quiz;$("nextLevel").onclick=()=>{const now=Date.now();if(!levelComplete()){openDialog("Level tasks not complete yet","<p>Finish all the Level "+s.campaignLevel+" objectives first. For Level 1, the checklist is:</p><ul><li>Learn Stone 1: blockchain ledger.</li><li>Gather Stone 1, Stone 2 and Stone 3 once each.</li><li>Harvest trees to collect 6 wood (each tree only once).</li><li>Gather your first tree to unlock the smart-contract lesson.</li><li>Answer the Stone 2 quiz correctly.</li><li>Build 3 blocks at Block-home (2 wood + 1 stone per block).</li></ul>");return}if(s.campaignLevel>=10){toast("All 10 levels completed. EcoWorld champion!");return}if(!s.nextReadyAt){s.nextReadyAt=now+24*60*60*1000;save();update();openDialog("Great going! 🎉","<p>You have successfully completed Level "+s.campaignLevel+" and earned 100 TGP.</p><div class='reward'><b>Great going, explorer!</b> Come again tomorrow for the next level. Level "+(s.campaignLevel+1)+" will unlock after 24 hours. Your Next button will remain highlighted so you can check when it is ready.</div>");return}if(now<s.nextReadyAt){const ms=s.nextReadyAt-now,h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);openDialog("Great going! 🎉","<p>Level "+s.campaignLevel+" is complete. You are making excellent progress!</p><div class='reward'><b>Come again tomorrow for the next level.</b> Level "+(s.campaignLevel+1)+" unlocks in <b>"+h+" hours and "+m+" minutes</b>.</div>");return}s.campaignLevel++;s.nextReadyAt=0;s.activeObject=null;hidePopup();save();update();toast("Welcome to Level "+s.campaignLevel+": "+stages[s.campaignLevel-1].title);};$("plant").onclick=plantSapling;$("build").onclick=buildBlock;
+$("help").onclick=()=>openDialog("How to play Twinverse EcoWorld","<p><b>1.</b> Use the arrow controls to move your explorer around the wide island field.</p><p><b>2.</b> Walk close to Stone 1. A field lesson appears beside it. Tap <b>Enlarge knowledge</b> to read.</p><p><b>3.</b> Walk to Stone 2. A question appears in the same way. Answer it to earn TGP.</p><p><b>4.</b> At each of the three numbered stones, tap <b>Gather</b> once to collect one stone. Each stone can be collected only once. At any of the six numbered trees (each marked 🪵 WOOD), tap <b>Gather</b> once to collect 1 wood. Each tree can be harvested once; move to another unharvested tree for more. Three blocks require 6 wood and 3 stone total. There are exactly three one-time stone deposits and six one-time wood trees. At the clearly labelled 🏠 BLOCK-HOME, stand nearby and tap <b>Build</b> after collecting 2 wood and 1 stone.</p><p><b>5.</b> Farmland plot grid: the fixed square boundaries represent land parcels. A translucent moving mesh watermark passes above the plots as a visual layer. In a later stage, individual parcels can be assigned plot IDs and linked to NFTs; no NFT ownership or blockchain transaction is active in this prototype.</p><p><b>6.</b> Complete the level mission and checkpoint to highlight the <b>Next level</b> button. Tap it once to start the 24-hour wait; it stays highlighted so you can tap again to see the countdown. The journey contains 10 progressive levels, each with a new blockchain topic and question.</p><p><b>7.</b> Learning Report appears above the field and Island Report below it on phone screens.</p><p><b>Rewards:</b> each completed level awards 100 Twinverse Game Points (TGP). XP is a separate experience score that records learning and activity; it can later unlock explorer ranks, badges and cosmetic upgrades. XP is not spendable currency.</p><p><b>Daily progression:</b> after completing a level, tap Next once. The next level becomes available after 24 hours. Each of the ten levels follows the same daily schedule.</p>");
+function move(dx,dy){
+ s.x=Math.max(20,Math.min(400,s.x+dx));s.y=Math.max(55,Math.min(565,s.y+dy));
+ let o=activeNearby();if(o)showPopup(o);else{hidePopup();$("worldHint").textContent="🌾 PLOT GRID: the square parcels are fixed land divisions; the translucent mesh watermark moves above them. NFT parcel mapping is planned for a later stage."}
+ draw();update();
+}
+document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{let d=b.dataset.dir;move(d==="up"?-22:d==="down"?22:0,d==="left"?22:d==="right"?-22:0)});
+document.addEventListener("keydown",e=>{if($("dialogOverlay").classList.contains("show"))return;let m={ArrowUp:[-18,0],ArrowDown:[18,0],ArrowLeft:[0,18],ArrowRight:[0,-18],w:[-18,0],s:[18,0],a:[0,18],d:[0,-18]};if(m[e.key]){e.preventDefault();move(...m[e.key])}});
+function levelComplete(){
+ const level=s.campaignLevel||1;
+ let done=level===1?(s.lessons.includes("stone1")&&s.lessons.includes("tree")&&s.lessons.includes("home")&&s.quizzes.includes("stone2")&&s.blocks>=3):(Array.isArray(s.campaignAnswers)&&s.campaignAnswers.includes(level));
+ if(done&&!s.completedLevels.includes(level)){s.completedLevels.push(level);s.completedLevels.sort((a,b)=>a-b)}
+ if(done&&!s.rewardedLevels.includes(level)){s.rewardedLevels.push(level);s.tgp+=100;save();toast("Level "+level+" completed · +100 TGP!")}
+ return done;
+}
+function update(){
+ if(!Array.isArray(s.lessons))s.lessons=[];if(!Array.isArray(s.quizzes))s.quizzes=[];if(!Array.isArray(s.achievements))s.achievements=[];
+ if((s.harvestedTrees||[]).length>0&&!s.lessons.includes("tree"))s.lessons.push("tree");
+ if((s.blocks||0)>0&&!s.lessons.includes("home"))s.lessons.push("home");
+ if(s.achievements.includes("quiz1")&&!s.quizzes.includes("stone2"))s.quizzes.push("stone2");
+ if(s.achievements.includes("stone1")&&!s.lessons.includes("stone1"))s.lessons.push("stone1");
+if(s.quizzes.includes("stone2")&&!s.lessons.includes("stone1")){s.lessons.push("stone1");if(!s.achievements.includes("stone1"))s.achievements.push("stone1");}
+ $("level").textContent=s.campaignLevel||1;$("xp").textContent=s.xp;$("tgp").textContent=s.tgp;$("tgpSide").textContent=s.tgp+" TGP";
+ $("lessons").textContent=s.lessons.length+"/3";$("learnBar").style.width=s.lessons.length/3*100+"%";
+ $("quizScore").textContent=s.quizzes.length+"/1";$("quizBar").style.width=s.quizzes.length*100+"%";
+ $("badges").textContent=s.lessons.length?s.lessons.map(k=>({stone1:"Ledger",tree:"Smart contract",home:"Blocks"}[k])).join(" · "):"None yet";
+ $("nextLearn").textContent=!s.lessons.includes("stone1")?"Approach Stone 1: ledger":!s.quizzes.includes("stone2")?"Approach Stone 2: quiz":!s.lessons.includes("tree")?"Visit the tree: smart contracts":!s.lessons.includes("home")?"Visit the home: linked blocks":"Starter learning path complete!";
+ $("wood").textContent=s.wood;$("stone").textContent=s.stone;$("trees").textContent=s.trees;
+ const achievementChecks=[
+  {done:s.lessons.includes("stone1"),name:"Ledger lesson",tip:"Visit the grey Stone 1 marker and open its blockchain ledger lesson."},
+  {done:s.lessons.includes("tree"),name:"Smart-contract lesson",tip:"Harvest a numbered tree to unlock the smart-contract lesson."},
+  {done:s.lessons.includes("home"),name:"Linked-blocks lesson",tip:"Visit Block-home and open the linked-blocks lesson."},
+  {done:s.quizzes.includes("stone2"),name:"Stone 2 quiz",tip:"Answer the Stone 2 knowledge checkpoint correctly."}
+ ];
+ const ga=achievementChecks.filter(a=>a.done).length;
+ const missingAchievement=achievementChecks.find(a=>!a.done);
+ $("gameAchievements").textContent=ga+"/4";$("gameBar").style.width=ga/4*100+"%";
+ $("fieldAchievements").textContent=ga+"/4";$("fieldPoints").textContent=s.tgp;
+ if(missingAchievement){
+  $("nextLearn").textContent="Still needed: "+missingAchievement.name+" — "+missingAchievement.tip;
+ }else{
+  $("nextLearn").textContent="All four learning achievements complete. Your Next button is unlocked.";
+ }
+ $("gameBadges").textContent=s.achievements.length?s.achievements.map(k=>({stone1:"Stone finder",tree:"Eco planter",block1:"Builder",quiz1:"Quiz solver",block2:"Builder II",block3:"Builder III"}[k]||"Eco explorer")).join(" · "):"None yet";
+ const woodNeeded=Math.max(0,(3-s.blocks)*2-s.wood);
+ const availableTrees=objects.filter(o=>o.type==="tree"&&!s.harvestedTrees.includes(o.id)).map(o=>o.id.slice(-1));
+ $("nextGame").textContent=s.blocks>=3?"All 3 blocks complete!":woodNeeded>0?("Collect "+woodNeeded+" more wood from unharvested Tree "+(availableTrees.length?availableTrees.join(", "):"—")):s.stone<(3-s.blocks)?("Collect "+((3-s.blocks)-s.stone)+" more stone from uncollected Stone "+objects.filter(o=>o.type==="stone"&&!s.collectedStones.includes(o.id)).map(o=>o.id.slice(-1)).join(", ")):"You have the materials. Go to 🏠 BLOCK-HOME and tap Build.";
+ $("levelTag").textContent="EXPLORER · LEVEL "+(s.campaignLevel||1)+" / 10";
+ if(!currentObject){$("worldHint").textContent="🌾 PLOT GRID: fixed square farmland parcels with a translucent moving mesh watermark above them. NFT parcel mapping is planned for a later stage."}
+ $("quest").innerHTML=s.lessons.includes("stone1")?"QUEST 2 · Go to Stone 2<br>Answer the blockchain question.":"QUEST 1 · Find Stone 1<br>Walk toward the grey stone marked 1.";
+ $("blockProgress").textContent="Block "+s.blocks+" of 3 built · "+(s.blocks===0?"Genesis foundation awaits.":s.blocks===1?"Genesis block placed.":s.blocks===2?"Second linked block added.":"Three linked building blocks complete!");
+ $("blockBar").style.width=s.blocks/3*100+"%";
+ const level=s.campaignLevel||1,complete=levelComplete(),stage=stages[level-1];
+ $("campaignProgress").textContent="LEVEL "+level+" OF 10 · "+(s.completedLevels||[]).length+" COMPLETED";
+ $("levelMission").textContent=stage.title+" — "+stage.mission;
+ const levelOneMissing=[];
+ if(level===1){
+  if(!s.lessons.includes("stone1"))levelOneMissing.push("Ledger lesson: go to grey Stone 1 and open the lesson");
+  if(!s.lessons.includes("tree"))levelOneMissing.push("Smart-contract lesson: harvest a numbered tree");
+  if(!s.lessons.includes("home"))levelOneMissing.push("Linked-blocks lesson: visit Block-home");
+  if(!s.quizzes.includes("stone2"))levelOneMissing.push("Stone 2 quiz: answer correctly");
+  if(s.blocks<3)levelOneMissing.push("Build "+(3-s.blocks)+" more block(s) at Block-home");
+ }
+ $("fieldTask").textContent=level===1?(levelOneMissing.length?"LEVEL 1 · STILL REQUIRED: "+levelOneMissing.join(" · "):"LEVEL 1 COMPLETE · Tap the glowing Next button to begin the 24-hour wait."):"LEVEL "+level+" · "+stage.title+" — "+stage.mission+" · Complete the quiz checkpoint to unlock the next level.";
+ $("campaignBar").style.width=((s.completedLevels||[]).length/10*100)+"%";
+ $("levelChallenge").textContent=level===1?"Open Level 1 checkpoint":"Open Level "+level+" quiz";
+ const waiting=complete&&level<10&&s.nextReadyAt>Date.now();
+ const readyAfterWait=complete&&level<10&&s.nextReadyAt>0&&!waiting;
+ $("nextLevel").disabled=!complete||level>=10;
+ $("nextLevel").classList.toggle("is-unlocked",complete&&level<10);
+ $("nextLevel").innerHTML=level>=10?(complete?"<span>🏆</span><small>Done</small>":"<span>🔒</span><small>Next</small>"):waiting?"<span>⏳</span><small>Wait</small>":(complete?"<span>➡️</span><small>Next</small>":"<span>🔒</span><small>Next</small>");
+ $("nextLevel").title=waiting?"Level complete. Tap to view the 24-hour waiting period.":readyAfterWait?"24 hours complete. Tap to enter the next level.":"Next will glow after all required lessons, the quiz and 3 linked blocks are complete.";
+ $("levelStatus").textContent=complete?(level>=10?"All ten levels completed. You are an EcoWorld champion!":waiting?"Level complete. Next stays highlighted; tap it to see your remaining wait.":readyAfterWait?"24 hours completed. Tap the highlighted Next button to enter the next level.":"Level complete. Tap the highlighted Next button to start your 24-hour wait."):level===1?(levelOneMissing.length?"Still to complete: "+levelOneMissing.join("; ")+". The Next button will glow when these requirements are complete.":"All Level 1 requirements complete."):"Pass this level's knowledge checkpoint to unlock the next level.";
+ save();draw();
+}
+update();
+// Animate only the translucent moving mesh watermark; the land parcel grid stays fixed.
+const meshAnimation=setInterval(()=>{if(!document.hidden)draw()},70);
+setInterval(()=>{if(!document.hidden)update()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)update()});
+if(!s.seenIntro){s.seenIntro=true;save();setTimeout(()=>$("help").click(),350)}
+})();
+</script>
+</body>
+</html>
